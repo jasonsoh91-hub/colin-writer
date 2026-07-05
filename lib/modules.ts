@@ -50,7 +50,7 @@ export const MODULES: PlatformModule[] = [
     description: 'Transforms the approved master story into Instagram, TikTok, Reels, LinkedIn, newsletters, push notifications and other channel-specific formats.',
   },
   {
-    id: 'calendar', n: 7, name: 'Calendar', href: '/calendar', status: 'planned',
+    id: 'calendar', n: 7, name: 'Calendar', href: '/calendar', status: 'partial',
     tagline: 'Group-wide editorial calendar',
     description: 'A group-wide editorial calendar. Editors see what Palate, Nomad, Kulture and Politik Today are publishing and identify cross-publication opportunities.',
   },

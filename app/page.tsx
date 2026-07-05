@@ -219,6 +219,11 @@ export default function Home() {
   >(null);
   const [detecting, setDetecting] = useState(false);
 
+  // Master-story spine: the article can be saved as a `stories` row (Phase 1).
+  const [storyId, setStoryId] = useState<string | null>(null);
+  const [savingStory, setSavingStory] = useState(false);
+  const [storyStatus, setStoryStatus] = useState('');
+
   const articleRef = useRef<string>('');
 
   useEffect(() => {
@@ -256,6 +261,8 @@ export default function Home() {
     setShowReview(false);
     setReviewSubmitted(false);
     setResearchSources([]);
+    setStoryId(null);
+    setStoryStatus('');
     articleRef.current = '';
   }, [activePersonaId]);
 
@@ -280,7 +287,7 @@ export default function Home() {
   async function handleGenerate() {
     if (!topic.trim() || generating) return;
     setGenerating(true); setArticle(''); setShowReview(false); setReviewSubmitted(false); setReview(emptyReview()); setMetrics(null); setGptzero(null); setHumanized('');
-    setResearchSources([]);
+    setResearchSources([]); setStoryId(null); setStoryStatus('');
     // Show "Researching..." for CNN personas (auto-research runs server-side before stream starts).
     const willResearch = activePersonaId !== 'colin' && !options.sourceNotes?.trim();
     if (willResearch) setResearching(true);
@@ -375,6 +382,27 @@ export default function Home() {
       setGptzero(data);
     } catch (_) { setGptzero(null); }
     finally { setDetecting(false); }
+  }
+
+  async function handleSaveStory() {
+    const text = activeArticleView === 'humanized' && humanized ? humanized : articleRef.current;
+    if (!text?.trim() || savingStory) return;
+    setSavingStory(true);
+    setStoryStatus('');
+    try {
+      const res = await fetch('/api/stories', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, voice: activePersonaId, text, storyId }),
+      });
+      const data = await res.json();
+      if (data.synced && data.story) {
+        setStoryId(data.story.id);
+        setStoryStatus('saved');
+      } else {
+        setStoryStatus('unsynced'); // Supabase not configured / stories table missing
+      }
+    } catch { setStoryStatus('error'); }
+    finally { setSavingStory(false); }
   }
 
   async function handleSuggest() {
@@ -700,6 +728,19 @@ export default function Home() {
                           className="text-xs px-3 py-1.5 bg-[#5b8fb9]/15 border border-[#5b8fb9]/40 rounded text-[#5b8fb9] hover:bg-[#5b8fb9]/25 disabled:opacity-40 transition-colors font-medium">
                           {detecting ? 'Checking…' : 'Check AI Score ⌕'}
                         </button>
+                        <button onClick={handleSaveStory} disabled={savingStory}
+                          className="text-xs px-3 py-1.5 bg-[#d4af37]/10 border border-[#d4af37]/40 rounded text-[#d4af37] hover:bg-[#d4af37]/20 disabled:opacity-40 transition-colors font-medium">
+                          {savingStory ? 'Saving…' : storyId ? 'Update Story ↺' : 'Save as Story ⇲'}
+                        </button>
+                        {storyStatus === 'saved' && (
+                          <a href="/calendar" className="text-xs px-2 py-1.5 text-[#4ade80] hover:underline self-center">✓ in Calendar →</a>
+                        )}
+                        {storyStatus === 'unsynced' && (
+                          <span className="text-xs px-2 py-1.5 text-[#888] self-center" title="Run supabase/migrations/stories.sql in the dashboard SQL editor">not saved — connect Supabase</span>
+                        )}
+                        {storyStatus === 'error' && (
+                          <span className="text-xs px-2 py-1.5 text-red-400 self-center">save failed</span>
+                        )}
                         <button onClick={() => { const text = activeArticleView === 'humanized' && humanized ? humanized : article; navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
                           className="text-xs px-3 py-1.5 border border-[#222] rounded text-[#555] hover:text-white hover:border-[#333] transition-colors">
                           {copied ? 'Copied!' : 'Copy'}

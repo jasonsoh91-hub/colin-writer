@@ -68,8 +68,13 @@ Each module reads/writes one slice; Calendar and Library are views over the tabl
 
 - **Phase 0 — Skeleton (DONE)**: rename voices to Palate/Nomad/Kulture/Politik,
   8-module nav rail, stub pages for the 6 unbuilt modules.
-- **Phase 1 — Master Story model**: `stories` table + status flow; Studio saves
-  drafts as stories; history migrates onto it.
+- **Phase 1 — Master Story model (DONE)**: `stories` table
+  (`supabase/migrations/stories.sql`, run manually — project ref
+  `jonleevqitklxzzdhoye` not MCP-accessible), store `lib/stories.ts`, API
+  `/api/stories` + `/api/stories/[id]`. Studio "Save as Story" writes a voice
+  render; Calendar reads the pipeline as status lanes. All best-effort: no
+  Supabase creds/table → Save shows "connect Supabase", Calendar shows a hint.
+  TODO next: migrate localStorage history onto stories; assign from Radar.
 - **Phase 2 — Research Desk**: expand Tavily into a full source pack, hand to Studio.
 - **Phase 3 — Editor module**: standalone verification pass + approval gate.
 - **Phase 4 — Distribution**: channel renderers off the approved master.
