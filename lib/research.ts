@@ -125,6 +125,38 @@ async function tavilySearch(query: string, max = 5): Promise<TavilyHit[]> {
   return (data.results ?? []).filter(r => !isExcluded(r.url));
 }
 
+// Lightweight breadth search for the trending/research agent (lib/sources/web.ts).
+// Unlike tavilySearch above (deep, CNN-excluded, tuned for the writer's source
+// notes), this stays basic-depth, applies no domain exclusion (trend discovery
+// wants broad coverage), and returns just title/url/snippet — no page fetch.
+export interface TavilyTitle { title: string; url: string; snippet: string }
+
+export async function tavilySearchTitles(query: string, max = 10): Promise<TavilyTitle[]> {
+  const key = process.env.TAVILY_API_KEY;
+  if (!key) throw new Error('TAVILY_API_KEY not set in .env.local');
+
+  const res = await fetch(TAVILY_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      api_key: key,
+      query,
+      search_depth: 'basic',
+      max_results: max,
+      include_answer: false,
+      include_raw_content: false,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Tavily search failed (${res.status}): ${text.slice(0, 200)}`);
+  }
+
+  const data = (await res.json()) as TavilyResponse;
+  return (data.results ?? []).map(r => ({ title: r.title, url: r.url, snippet: r.content ?? '' }));
+}
+
 // Extract candidate entities from raw text — names with titles, organizations,
 // dates, numeric stats, quoted speech. Keeps the facts the AI needs without
 // dumping enough body text for the AI to paraphrase the source's structure.

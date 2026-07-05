@@ -34,7 +34,7 @@ const emptyOptions = (): GenerateOptions => ({});
 // ── Micro components ──────────────────────────────────────────────────────────
 
 function GoldDivider() {
-  return <div className="h-px bg-gradient-to-r from-transparent via-[#c8a84b] to-transparent opacity-30 my-1" />;
+  return <div className="h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent opacity-30 my-1" />;
 }
 
 function SelectCard({ label, options, value, onChange }: { label: string; options: { id: string; label: string; description?: string }[]; value: string; onChange: (v: string) => void }) {
@@ -48,11 +48,11 @@ function SelectCard({ label, options, value, onChange }: { label: string; option
             onClick={() => onChange(value === opt.id ? '' : opt.id)}
             className={`text-left px-3 py-2 rounded-lg border text-sm transition-all ${
               value === opt.id
-                ? 'border-[#c8a84b]/60 bg-[#c8a84b]/8 text-white'
+                ? 'border-[#d4af37]/60 bg-[#d4af37]/8 text-white'
                 : 'border-[#222] bg-[#0d0d0d] text-[#666] hover:border-[#333] hover:text-[#aaa]'
             }`}
           >
-            <span className={`font-medium ${value === opt.id ? 'text-[#c8a84b]' : ''}`}>{opt.label}</span>
+            <span className={`font-medium ${value === opt.id ? 'text-[#d4af37]' : ''}`}>{opt.label}</span>
             {opt.description && <span className="block text-[11px] text-[#444] mt-0.5">{opt.description}</span>}
           </button>
         ))}
@@ -63,9 +63,9 @@ function SelectCard({ label, options, value, onChange }: { label: string; option
 
 function StatCard({ label, value, sub, highlight }: { label: string; value: string | number; sub?: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-lg border p-4 ${highlight ? 'border-[#c8a84b]/50 bg-[#c8a84b]/5' : 'border-[#2a2a2a] bg-[#161616]'}`}>
+    <div className={`rounded-lg border p-4 ${highlight ? 'border-[#d4af37]/50 bg-[#d4af37]/5' : 'border-[#2a2a2a] bg-[#161616]'}`}>
       <p className="text-xs text-[#888] uppercase tracking-wider mb-1">{label}</p>
-      <p className={`text-2xl font-bold ${highlight ? 'text-[#c8a84b]' : 'text-white'}`}>{value}</p>
+      <p className={`text-2xl font-bold ${highlight ? 'text-[#d4af37]' : 'text-white'}`}>{value}</p>
       {sub && <p className="text-xs text-[#555] mt-1">{sub}</p>}
     </div>
   );
@@ -74,7 +74,7 @@ function StatCard({ label, value, sub, highlight }: { label: string; value: stri
 function SimilarityGauge({ score }: { score: number }) {
   const radius = 54; const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
-  const color = score >= 75 ? '#4ade80' : score >= 50 ? '#c8a84b' : '#f87171';
+  const color = score >= 75 ? '#4ade80' : score >= 50 ? '#d4af37' : '#f87171';
   return (
     <div className="flex flex-col items-center">
       <svg width="140" height="140" className="-rotate-90">
@@ -91,7 +91,7 @@ function SimilarityGauge({ score }: { score: number }) {
 
 function StyleBar({ label, value, max = 100 }: { label: string; value: number; max?: number }) {
   const pct = Math.round((value / max) * 100);
-  const color = pct >= 70 ? '#4ade80' : pct >= 40 ? '#c8a84b' : '#f87171';
+  const color = pct >= 70 ? '#4ade80' : pct >= 40 ? '#d4af37' : '#f87171';
   return (
     <div className="mb-3">
       <div className="flex justify-between text-xs mb-1"><span className="text-[#aaa]">{label}</span><span className="text-[#888]">{value}/{max}</span></div>
@@ -118,7 +118,7 @@ function CloneProgress({ metrics }: { metrics: SimilarityReport }) {
     score >= 55 ? 'Learning — patterns emerging' :
     'Early stage — more reviews needed';
 
-  const color = score >= 75 ? '#4ade80' : score >= 50 ? '#c8a84b' : '#f87171';
+  const color = score >= 75 ? '#4ade80' : score >= 50 ? '#d4af37' : '#f87171';
 
   return (
     <div className="bg-[#111] border border-[#1a1a1a] rounded-xl px-6 py-4 mb-5 flex items-center gap-8">
@@ -147,8 +147,8 @@ function CloneProgress({ metrics }: { metrics: SimilarityReport }) {
                 className="w-5 h-5 rounded flex items-center justify-center text-[9px] font-bold border"
                 style={{
                   backgroundColor: r.rating >= 7 ? '#16653480' : r.rating >= 5 ? '#78350f80' : '#7f1d1d80',
-                  borderColor: r.rating >= 7 ? '#4ade8044' : r.rating >= 5 ? '#c8a84b44' : '#f8717144',
-                  color: r.rating >= 7 ? '#4ade80' : r.rating >= 5 ? '#c8a84b' : '#f87171',
+                  borderColor: r.rating >= 7 ? '#4ade8044' : r.rating >= 5 ? '#d4af3744' : '#f8717144',
+                  color: r.rating >= 7 ? '#4ade80' : r.rating >= 5 ? '#d4af37' : '#f87171',
                 }}>
                 {r.rating}
               </div>
@@ -217,8 +217,19 @@ export default function Home() {
   useEffect(() => {
     fetch('/api/taxonomy').then(r => r.ok ? r.json() : null).then(d => d && setTaxonomy(d));
     try {
-      const persona = localStorage.getItem('active-persona');
-      if (persona && PERSONAS.some(p => p.id === persona)) setActivePersonaId(persona);
+      // Handoff from the /research page: a picked trending topic stashes
+      // pending-topic + pending-persona in localStorage, then routes here.
+      const pendingTopic = localStorage.getItem('pending-topic');
+      const pendingPersona = localStorage.getItem('pending-persona');
+      if (pendingPersona && PERSONAS.some(p => p.id === pendingPersona)) {
+        setActivePersonaId(pendingPersona);
+      } else {
+        const persona = localStorage.getItem('active-persona');
+        if (persona && PERSONAS.some(p => p.id === persona)) setActivePersonaId(persona);
+      }
+      if (pendingTopic) setTopic(pendingTopic);
+      localStorage.removeItem('pending-topic');
+      localStorage.removeItem('pending-persona');
     } catch {}
   }, []);
 
@@ -371,7 +382,7 @@ export default function Home() {
       <header className="border-b border-[#1a1a1a] bg-[#0d0d0d] sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-[#c8a84b] font-bold text-lg tracking-widest uppercase">Top30Media</span>
+            <img src="/top30-logo-white.png" alt="Top 30 Media" className="h-8 w-auto" />
             <span className="text-[#2a2a2a]">|</span>
             <div className="relative">
               <button
@@ -391,7 +402,7 @@ export default function Home() {
                       key={p.id}
                       onClick={() => { setActivePersonaId(p.id); setPersonaMenuOpen(false); }}
                       className={`w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 border-b border-[#1a1a1a] last:border-0 transition-colors ${
-                        p.id === activePersonaId ? 'bg-[#c8a84b]/8 text-[#c8a84b]' : 'text-[#aaa] hover:bg-[#161616] hover:text-white'
+                        p.id === activePersonaId ? 'bg-[#d4af37]/8 text-[#d4af37]' : 'text-[#aaa] hover:bg-[#161616] hover:text-white'
                       }`}
                     >
                       <div className="flex flex-col">
@@ -408,16 +419,19 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3">
             {metrics && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#c8a84b]/30 bg-[#c8a84b]/5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#c8a84b] animate-pulse" />
-                <span className="text-[#c8a84b] text-xs font-medium">{metrics.overallSimilarity}% match</span>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] animate-pulse" />
+                <span className="text-[#d4af37] text-xs font-medium">{metrics.overallSimilarity}% match</span>
               </div>
             )}
             {metrics && metrics.totalReviews > 0 && (
               <span className="text-xs text-[#444]">{metrics.totalReviews} review{metrics.totalReviews > 1 ? 's' : ''} in loop</span>
             )}
+            <a href="/research" className="text-xs px-3 py-1.5 border border-[#d4af37]/30 rounded text-[#d4af37] hover:bg-[#d4af37]/10 hover:border-[#d4af37]/60 transition-colors">
+              Research
+            </a>
             {activePersonaId === 'colin' && (
-              <a href="/training" className="text-xs px-3 py-1.5 border border-[#c8a84b]/30 rounded text-[#c8a84b] hover:bg-[#c8a84b]/10 hover:border-[#c8a84b]/60 transition-colors">
+              <a href="/training" className="text-xs px-3 py-1.5 border border-[#d4af37]/30 rounded text-[#d4af37] hover:bg-[#d4af37]/10 hover:border-[#d4af37]/60 transition-colors">
                 Training Dashboard
               </a>
             )}
@@ -434,7 +448,7 @@ export default function Home() {
 
       {!activePersona.active && (
         <div className="max-w-3xl mx-auto px-6 py-24 text-center">
-          <p className="text-[#c8a84b] text-5xl mb-6">✦</p>
+          <p className="text-[#d4af37] text-5xl mb-6">✦</p>
           <h1 className="text-white text-3xl font-semibold mb-3">{activePersona.label}</h1>
           <p className="text-[#666] text-sm mb-8">Profile not configured yet</p>
           <div className="bg-[#111] border border-[#1a1a1a] rounded-xl p-8 text-left space-y-3">
@@ -492,7 +506,7 @@ export default function Home() {
             <div className="flex gap-1 mb-6 border-b border-[#1a1a1a]">
               {(activePersonaId === 'colin' ? (['write', 'metrics'] as const) : (['write'] as const)).map(tab => (
                 <button key={tab} onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${activeTab === tab ? 'border-[#c8a84b] text-[#c8a84b]' : 'border-transparent text-[#555] hover:text-[#888]'}`}>
+                  className={`px-4 py-2 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${activeTab === tab ? 'border-[#d4af37] text-[#d4af37]' : 'border-transparent text-[#555] hover:text-[#888]'}`}>
                   {tab === 'metrics' ? 'Similarity Report' : 'Article'}
                 </button>
               ))}
@@ -505,10 +519,10 @@ export default function Home() {
             <div className="flex gap-3 mb-4">
               <input type="text" value={topic} onChange={e => { setTopic(e.target.value); setSuggestions([]); }} onKeyDown={e => e.key === 'Enter' && handleGenerate()}
                 placeholder="e.g. Durian, teh tarik, sourdough, kaya toast, capsaicin…"
-                className="flex-1 px-4 py-3 bg-[#0d0d0d] border border-[#222] rounded-lg text-sm text-white placeholder-[#333] focus:outline-none focus:border-[#c8a84b]/50 transition-colors" />
+                className="flex-1 px-4 py-3 bg-[#0d0d0d] border border-[#222] rounded-lg text-sm text-white placeholder-[#333] focus:outline-none focus:border-[#d4af37]/50 transition-colors" />
               {activePersonaId === 'colin' && (
                 <button onClick={() => setShowCustomize(v => !v)}
-                  className={`px-4 py-3 rounded-lg border text-sm transition-colors ${showCustomize || activeOptionCount > 0 ? 'border-[#c8a84b]/50 text-[#c8a84b] bg-[#c8a84b]/5' : 'border-[#222] text-[#555] hover:border-[#333] hover:text-[#888]'}`}>
+                  className={`px-4 py-3 rounded-lg border text-sm transition-colors ${showCustomize || activeOptionCount > 0 ? 'border-[#d4af37]/50 text-[#d4af37] bg-[#d4af37]/5' : 'border-[#222] text-[#555] hover:border-[#333] hover:text-[#888]'}`}>
                   Style {activeOptionCount > 0 ? `(${activeOptionCount})` : '↓'}
                 </button>
               )}
@@ -519,7 +533,7 @@ export default function Home() {
                 </button>
               )}
               <button onClick={handleGenerate} disabled={generating || !topic.trim()}
-                className="px-6 py-3 bg-[#c8a84b] text-[#0d0d0d] text-sm rounded-lg font-semibold hover:bg-[#d4b45a] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                className="px-6 py-3 bg-[#d4af37] text-[#0d0d0d] text-sm rounded-lg font-semibold hover:bg-[#d4b45a] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                 {researching ? 'Researching…' : generating ? 'Writing…' : 'Generate'}
               </button>
             </div>
@@ -531,7 +545,7 @@ export default function Home() {
                 <div className="flex flex-wrap gap-2">
                   {suggestions.map((s, i) => (
                     <button key={i} onClick={() => { setTopic(s); setSuggestions([]); }}
-                      className="px-3 py-2 rounded-lg border border-[#222] bg-[#0d0d0d] text-sm text-[#888] hover:border-[#c8a84b]/40 hover:text-white hover:bg-[#c8a84b]/5 transition-all text-left">
+                      className="px-3 py-2 rounded-lg border border-[#222] bg-[#0d0d0d] text-sm text-[#888] hover:border-[#d4af37]/40 hover:text-white hover:bg-[#d4af37]/5 transition-all text-left">
                       {s}
                     </button>
                   ))}
@@ -549,7 +563,7 @@ export default function Home() {
                 onChange={e => setOptions(prev => ({ ...prev, sourceNotes: e.target.value || undefined }))}
                 placeholder="Paste real facts here: interview quotes, specific dishes, venue location, chef background, statistics, dates — anything you want the article to be grounded in. Leave empty to let AI infer from topic only."
                 rows={3}
-                className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#1e1e1e] rounded-lg text-sm text-white placeholder-[#2a2a2a] focus:outline-none focus:border-[#c8a84b]/30 resize-none transition-colors"
+                className="w-full px-4 py-3 bg-[#0d0d0d] border border-[#1e1e1e] rounded-lg text-sm text-white placeholder-[#2a2a2a] focus:outline-none focus:border-[#d4af37]/30 resize-none transition-colors"
               />
             </div>
 
@@ -565,8 +579,8 @@ export default function Home() {
                     <div className="space-y-1.5">
                       {taxonomy.genres.map(g => (
                         <button key={g.id} onClick={() => setOpt('genre', g.id)}
-                          className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all ${options.genre === g.id ? 'border-[#c8a84b]/60 bg-[#c8a84b]/8 text-white' : 'border-[#1e1e1e] bg-[#0d0d0d] text-[#666] hover:border-[#2a2a2a] hover:text-[#aaa]'}`}>
-                          <span className={`font-medium block ${options.genre === g.id ? 'text-[#c8a84b]' : ''}`}>{g.name}</span>
+                          className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all ${options.genre === g.id ? 'border-[#d4af37]/60 bg-[#d4af37]/8 text-white' : 'border-[#1e1e1e] bg-[#0d0d0d] text-[#666] hover:border-[#2a2a2a] hover:text-[#aaa]'}`}>
+                          <span className={`font-medium block ${options.genre === g.id ? 'text-[#d4af37]' : ''}`}>{g.name}</span>
                           <span className="text-[11px] text-[#444]">{g.examples.slice(0, 2).join(', ')}</span>
                         </button>
                       ))}
@@ -599,7 +613,7 @@ export default function Home() {
                   <div className="flex flex-wrap gap-2">
                     {taxonomy.opening_hook_types.map(h => (
                       <button key={h.id} onClick={() => setOpt('openingHook', h.id)}
-                        className={`px-3 py-1.5 rounded-full border text-xs transition-all ${options.openingHook === h.id ? 'border-[#c8a84b]/60 text-[#c8a84b] bg-[#c8a84b]/8' : 'border-[#1e1e1e] text-[#555] hover:border-[#2a2a2a] hover:text-[#888]'}`}>
+                        className={`px-3 py-1.5 rounded-full border text-xs transition-all ${options.openingHook === h.id ? 'border-[#d4af37]/60 text-[#d4af37] bg-[#d4af37]/8' : 'border-[#1e1e1e] text-[#555] hover:border-[#2a2a2a] hover:text-[#888]'}`}>
                         {h.label}
                       </button>
                     ))}
@@ -642,10 +656,10 @@ export default function Home() {
                       <p className="text-[#888] text-sm mt-0.5 flex items-center gap-2 flex-wrap">
                         {topic}
                         {options.genre && taxonomy && (
-                          <span className="text-[#c8a84b] text-xs">· {taxonomy.genres.find(g => g.id === options.genre)?.name}</span>
+                          <span className="text-[#d4af37] text-xs">· {taxonomy.genres.find(g => g.id === options.genre)?.name}</span>
                         )}
                         {feedbackRound > 0 && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full border border-[#c8a84b]/30 bg-[#c8a84b]/8 text-[#c8a84b]">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/8 text-[#d4af37]">
                             {generating ? `Applying ${feedbackRound} review${feedbackRound > 1 ? 's' : ''}…` : `Feedback round ${feedbackRound}`}
                           </span>
                         )}
@@ -663,7 +677,7 @@ export default function Home() {
                         </button>
                         {activePersonaId === 'colin' && !reviewSubmitted && (
                           <button onClick={() => setShowReview(v => !v)}
-                            className="text-xs px-3 py-1.5 bg-[#c8a84b]/8 border border-[#c8a84b]/30 rounded text-[#c8a84b] hover:bg-[#c8a84b]/15 transition-colors font-medium">
+                            className="text-xs px-3 py-1.5 bg-[#d4af37]/8 border border-[#d4af37]/30 rounded text-[#d4af37] hover:bg-[#d4af37]/15 transition-colors font-medium">
                             {showReview ? 'Hide Review' : 'Colin Reviews ↓'}
                           </button>
                         )}
@@ -682,7 +696,7 @@ export default function Home() {
                     <div className="flex gap-1 mt-4">
                       {(['original', 'humanized'] as const).map(v => (
                         <button key={v} onClick={() => setActiveArticleView(v)}
-                          className={`px-3 py-1 text-xs rounded-full border transition-all ${activeArticleView === v ? (v === 'humanized' ? 'border-purple-500/50 text-purple-400 bg-purple-900/20' : 'border-[#c8a84b]/50 text-[#c8a84b] bg-[#c8a84b]/8') : 'border-[#222] text-[#444] hover:text-[#888]'}`}>
+                          className={`px-3 py-1 text-xs rounded-full border transition-all ${activeArticleView === v ? (v === 'humanized' ? 'border-purple-500/50 text-purple-400 bg-purple-900/20' : 'border-[#d4af37]/50 text-[#d4af37] bg-[#d4af37]/8') : 'border-[#222] text-[#444] hover:text-[#888]'}`}>
                           {v === 'humanized' ? 'Humanized ✦' : 'Original'}
                         </button>
                       ))}
@@ -734,7 +748,7 @@ export default function Home() {
                     {(activeArticleView === 'humanized' && humanized ? humanized : article).split('\n').map((para, i) => para.trim() ? (
                       <p key={i} className="text-[#ccc] leading-relaxed text-[15px]">{para}</p>
                     ) : null)}
-                    {(generating || humanizing) && <span className="inline-block w-0.5 h-4 bg-[#c8a84b] animate-pulse" />}
+                    {(generating || humanizing) && <span className="inline-block w-0.5 h-4 bg-[#d4af37] animate-pulse" />}
                   </div>
                   {reviewSubmitted && (
                     <div className="mt-6 p-4 bg-green-900/20 border border-green-500/20 rounded-lg">
@@ -746,8 +760,8 @@ export default function Home() {
 
               {/* ── Review panel ── */}
               {showReview && article && !generating && (
-                <div className="bg-[#111] border border-[#c8a84b]/20 rounded-xl p-8">
-                  <p className="text-[10px] text-[#c8a84b] uppercase tracking-widest mb-1">Colin's Review</p>
+                <div className="bg-[#111] border border-[#d4af37]/20 rounded-xl p-8">
+                  <p className="text-[10px] text-[#d4af37] uppercase tracking-widest mb-1">Colin's Review</p>
                   <p className="text-white font-semibold text-lg mb-1">How close is this to your actual voice?</p>
                   <p className="text-[#444] text-sm mb-5">Feedback trains the next generation — be specific.</p>
                   <GoldDivider />
@@ -755,9 +769,9 @@ export default function Home() {
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-sm text-[#aaa]">Similarity to my writing</label>
-                        <span className="text-[#c8a84b] font-bold text-lg">{review.rating}/10</span>
+                        <span className="text-[#d4af37] font-bold text-lg">{review.rating}/10</span>
                       </div>
-                      <input type="range" min={1} max={10} value={review.rating} onChange={e => setReview(r => ({ ...r, rating: Number(e.target.value) }))} className="w-full accent-[#c8a84b]" />
+                      <input type="range" min={1} max={10} value={review.rating} onChange={e => setReview(r => ({ ...r, rating: Number(e.target.value) }))} className="w-full accent-[#d4af37]" />
                       <div className="flex justify-between text-xs text-[#333] mt-1"><span>1 — Nothing like me</span><span>10 — Could be my byline</span></div>
                     </div>
                     {[
@@ -769,7 +783,7 @@ export default function Home() {
                       <div key={key}>
                         <label className="block text-sm text-[#aaa] mb-1">{label}</label>
                         <textarea rows={2} value={review[key as keyof ReviewForm] as string} onChange={e => setReview(r => ({ ...r, [key]: e.target.value }))} placeholder={ph}
-                          className="w-full px-3 py-2 bg-[#0d0d0d] border border-[#222] rounded-lg text-sm text-white placeholder-[#333] focus:outline-none focus:border-[#c8a84b]/40 resize-none" />
+                          className="w-full px-3 py-2 bg-[#0d0d0d] border border-[#222] rounded-lg text-sm text-white placeholder-[#333] focus:outline-none focus:border-[#d4af37]/40 resize-none" />
                       </div>
                     ))}
                     {reviewError && (
@@ -777,7 +791,7 @@ export default function Home() {
                     )}
                     <div className="space-y-2">
                       <button onClick={() => handleSubmitReview(true)} disabled={submittingReview}
-                        className="w-full py-3 bg-[#c8a84b] text-[#0d0d0d] text-sm rounded-lg font-semibold hover:bg-[#d4b45a] disabled:opacity-40 transition-colors">
+                        className="w-full py-3 bg-[#d4af37] text-[#0d0d0d] text-sm rounded-lg font-semibold hover:bg-[#d4b45a] disabled:opacity-40 transition-colors">
                         {submittingReview ? 'Saving…' : 'Save & Regenerate →'}
                       </button>
                       <button onClick={() => handleSubmitReview(false)} disabled={submittingReview}
@@ -794,7 +808,7 @@ export default function Home() {
                   <p className="text-[#222] text-5xl mb-4">✦</p>
                   <p className="text-[#444] text-lg">Enter a topic and generate</p>
                   <p className="text-[#2a2a2a] text-sm mt-2">
-                    Writing as <span className="text-[#c8a84b]">{activePersona.name}</span>
+                    Writing as <span className="text-[#d4af37]">{activePersona.name}</span>
                     {activePersona.publication && ` · ${activePersona.publication}`}
                   </p>
                 </div>
@@ -850,9 +864,9 @@ export default function Home() {
                             <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" />
                             <XAxis dataKey="review" stroke="#333" tick={{ fontSize: 11, fill: '#444' }} />
                             <YAxis domain={[0, 10]} stroke="#333" tick={{ fontSize: 11, fill: '#444' }} />
-                            <Tooltip contentStyle={{ background: '#161616', border: '1px solid #2a2a2a', borderRadius: 8, fontSize: 12 }} labelStyle={{ color: '#888' }} itemStyle={{ color: '#c8a84b' }} formatter={(v) => [`${v}/10`, 'Rating']} labelFormatter={(l) => `Review #${l}`} />
-                            <ReferenceLine y={7} stroke="#c8a84b" strokeDasharray="4 4" strokeOpacity={0.2} />
-                            <Line type="monotone" dataKey="rating" stroke="#c8a84b" strokeWidth={2} dot={{ fill: '#c8a84b', strokeWidth: 0, r: 4 }} activeDot={{ r: 6, fill: '#d4b45a' }} />
+                            <Tooltip contentStyle={{ background: '#161616', border: '1px solid #2a2a2a', borderRadius: 8, fontSize: 12 }} labelStyle={{ color: '#888' }} itemStyle={{ color: '#d4af37' }} formatter={(v) => [`${v}/10`, 'Rating']} labelFormatter={(l) => `Review #${l}`} />
+                            <ReferenceLine y={7} stroke="#d4af37" strokeDasharray="4 4" strokeOpacity={0.2} />
+                            <Line type="monotone" dataKey="rating" stroke="#d4af37" strokeWidth={2} dot={{ fill: '#d4af37', strokeWidth: 0, r: 4 }} activeDot={{ r: 6, fill: '#d4b45a' }} />
                           </LineChart>
                         </ResponsiveContainer>
                       )}

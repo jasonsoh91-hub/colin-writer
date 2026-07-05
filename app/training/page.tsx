@@ -47,7 +47,7 @@ interface StatsResponse {
 function scoreColor(n: number | null | undefined): string {
   if (n === null || n === undefined) return '#666';
   if (n >= 85) return '#4ade80';
-  if (n >= 70) return '#c8a84b';
+  if (n >= 70) return '#d4af37';
   if (n >= 55) return '#fb923c';
   return '#f87171';
 }
@@ -73,7 +73,7 @@ function RecentFeedback() {
     <div className="rounded-xl border border-[#2a2a2a] bg-[#0d0d0d] p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-sm font-medium text-[#aaa]">Last 3 Reviews · Feeding Next Gen</h2>
-        <span className="text-[10px] text-[#c8a84b]/70 uppercase tracking-widest">MOST CRITICAL in prompt</span>
+        <span className="text-[10px] text-[#d4af37]/70 uppercase tracking-widest">MOST CRITICAL in prompt</span>
       </div>
       {rows === null && <div className="text-[#666] text-sm py-4">Loading…</div>}
       {rows && rows.length === 0 && <div className="text-[#666] text-sm py-4">No reviews yet. Submit a review via the writer to start the loop.</div>}
@@ -81,7 +81,7 @@ function RecentFeedback() {
         <div className="space-y-2">
           {rows.map(r => {
             const isOpen = expanded === r.id;
-            const color = r.rating >= 8 ? '#4ade80' : r.rating >= 6 ? '#c8a84b' : '#f87171';
+            const color = r.rating >= 8 ? '#4ade80' : r.rating >= 6 ? '#d4af37' : '#f87171';
             return (
               <div key={r.id} className="rounded-lg border border-[#1a1a1a] bg-[#0a0a0a] overflow-hidden">
                 <button onClick={() => setExpanded(isOpen ? null : r.id)} className="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#111] transition">
@@ -107,7 +107,7 @@ function RecentFeedback() {
                     )}
                     {r.phrases_to_avoid && (
                       <div>
-                        <p className="text-[9px] uppercase tracking-widest text-[#c8a84b] font-semibold mb-1">Phrases to avoid</p>
+                        <p className="text-[9px] uppercase tracking-widest text-[#d4af37] font-semibold mb-1">Phrases to avoid</p>
                         <p className="text-[#aaa] leading-relaxed font-mono text-[11px]">{r.phrases_to_avoid}</p>
                       </div>
                     )}
@@ -150,8 +150,8 @@ function LoopDiagram({ stats }: { stats: TrainingStats }) {
         {steps.map(s => (
           <div key={s.n} className="rounded-lg border border-[#1a1a1a] bg-[#0a0a0a] p-4 text-center flex flex-col justify-between min-h-[130px]">
             <div>
-              <div className="w-6 h-6 rounded-full bg-[#c8a84b]/15 text-[#c8a84b] flex items-center justify-center text-[11px] font-bold mx-auto mb-2">{s.n}</div>
-              <p className="text-[10px] uppercase tracking-widest text-[#c8a84b] font-semibold mb-1.5">{s.name}</p>
+              <div className="w-6 h-6 rounded-full bg-[#d4af37]/15 text-[#d4af37] flex items-center justify-center text-[11px] font-bold mx-auto mb-2">{s.n}</div>
+              <p className="text-[10px] uppercase tracking-widest text-[#d4af37] font-semibold mb-1.5">{s.name}</p>
               <p className="text-[11px] text-[#666] leading-snug mb-3">{s.caption}</p>
             </div>
             <div>
@@ -161,7 +161,7 @@ function LoopDiagram({ stats }: { stats: TrainingStats }) {
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-[#c8a84b]/70 uppercase tracking-widest text-center mt-3">↑ Regenerates with every review — the loop compounds ↑</p>
+      <p className="text-[10px] text-[#d4af37]/70 uppercase tracking-widest text-center mt-3">↑ Regenerates with every review — the loop compounds ↑</p>
     </div>
   );
 }
@@ -244,7 +244,7 @@ export default function TrainingPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-[#c8a84b] mb-1">Colin Writer</p>
+            <p className="text-[10px] uppercase tracking-widest text-[#d4af37] mb-1">Colin Writer</p>
             <h1 className="text-3xl font-bold">Voice Training Dashboard</h1>
             <p className="text-sm text-[#888] mt-1">
               How close is AI Colin to Real Colin right now, and is each iteration making it better?
@@ -253,13 +253,13 @@ export default function TrainingPage() {
           <div className="flex gap-2">
             <button
               onClick={load}
-              className="px-3 py-1.5 text-xs border border-[#333] rounded-md text-[#aaa] hover:border-[#c8a84b]/60 hover:text-white transition"
+              className="px-3 py-1.5 text-xs border border-[#333] rounded-md text-[#aaa] hover:border-[#d4af37]/60 hover:text-white transition"
             >
               ↻ Refresh
             </button>
             <Link
               href="/"
-              className="px-3 py-1.5 text-xs border border-[#333] rounded-md text-[#aaa] hover:border-[#c8a84b]/60 hover:text-white transition"
+              className="px-3 py-1.5 text-xs border border-[#333] rounded-md text-[#aaa] hover:border-[#d4af37]/60 hover:text-white transition"
             >
               ← Writer
             </Link>
@@ -287,8 +287,8 @@ export default function TrainingPage() {
 
             {/* Top row — Rolling avg + Ceiling + Gap */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="rounded-xl border border-[#c8a84b]/40 bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] p-6">
-                <p className="text-[10px] uppercase tracking-widest text-[#c8a84b] mb-2">AI Colin · Rolling Avg (last 10)</p>
+              <div className="rounded-xl border border-[#d4af37]/40 bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] p-6">
+                <p className="text-[10px] uppercase tracking-widest text-[#d4af37] mb-2">AI Colin · Rolling Avg (last 10)</p>
                 <div className="flex items-end gap-3">
                   <span className="text-5xl font-bold" style={{ color: scoreColor(rolling) }}>
                     {rolling !== null ? `${rolling}%` : '—'}
@@ -323,7 +323,7 @@ export default function TrainingPage() {
                 <p className="text-[10px] uppercase tracking-widest text-[#888] mb-2">Gap to Ceiling</p>
                 <span
                   className="text-5xl font-bold"
-                  style={{ color: gap === null ? '#666' : gap <= 5 ? '#4ade80' : gap <= 15 ? '#c8a84b' : '#f87171' }}
+                  style={{ color: gap === null ? '#666' : gap <= 5 ? '#4ade80' : gap <= 15 ? '#d4af37' : '#f87171' }}
                 >
                   {gap === null ? '—' : `${gap > 0 ? gap : 0}%`}
                 </span>
@@ -357,16 +357,16 @@ export default function TrainingPage() {
                       contentStyle={{ background: '#111', border: '1px solid #333', borderRadius: 6, fontSize: 12 }}
                       labelStyle={{ color: '#aaa' }}
                     />
-                    <ReferenceLine y={85} stroke="#c8a84b" strokeDasharray="4 4" />
+                    <ReferenceLine y={85} stroke="#d4af37" strokeDasharray="4 4" />
                     {ceiling && (
                       <ReferenceLine y={ceiling.ceilingAvg} stroke="#4ade80" strokeDasharray="2 6" />
                     )}
                     <Line
                       type="monotone"
                       dataKey="score"
-                      stroke="#c8a84b"
+                      stroke="#d4af37"
                       strokeWidth={2}
-                      dot={{ fill: '#c8a84b', r: 3 }}
+                      dot={{ fill: '#d4af37', r: 3 }}
                       activeDot={{ r: 5 }}
                     />
                   </LineChart>
@@ -456,7 +456,7 @@ export default function TrainingPage() {
           >
             <div className="flex items-start justify-between gap-3 p-6 border-b border-[#1a1a1a]">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] uppercase tracking-widest text-[#c8a84b] mb-1">
+                <p className="text-[10px] uppercase tracking-widest text-[#d4af37] mb-1">
                   {selected.genre ?? 'no-genre'} · {selected.created_at && timeAgo(selected.created_at)}
                 </p>
                 <h2 className="text-xl font-semibold text-white truncate">
@@ -504,7 +504,7 @@ export default function TrainingPage() {
               {selected.article_text && (
                 <button
                   onClick={() => navigator.clipboard.writeText(selected.article_text ?? '')}
-                  className="px-2 py-1 border border-[#333] rounded text-[#888] hover:text-white hover:border-[#c8a84b]/40 transition"
+                  className="px-2 py-1 border border-[#333] rounded text-[#888] hover:text-white hover:border-[#d4af37]/40 transition"
                 >
                   Copy article
                 </button>
