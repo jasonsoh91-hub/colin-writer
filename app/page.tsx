@@ -212,6 +212,12 @@ export default function Home() {
     targetScore: number;
   } | null>(null);
 
+  // GPTZero real-detector check on the currently-viewed article text.
+  const [gptzero, setGptzero] = useState<
+    { configured: boolean; humanPct: number; aiPct: number; mixedPct: number; predictedClass: string } | null
+  >(null);
+  const [detecting, setDetecting] = useState(false);
+
   const articleRef = useRef<string>('');
 
   useEffect(() => {
@@ -272,7 +278,7 @@ export default function Home() {
 
   async function handleGenerate() {
     if (!topic.trim() || generating) return;
-    setGenerating(true); setArticle(''); setShowReview(false); setReviewSubmitted(false); setReview(emptyReview()); setMetrics(null);
+    setGenerating(true); setArticle(''); setShowReview(false); setReviewSubmitted(false); setReview(emptyReview()); setMetrics(null); setGptzero(null); setHumanized('');
     setResearchSources([]);
     // Show "Researching..." for CNN personas (auto-research runs server-side before stream starts).
     const willResearch = activePersonaId !== 'colin' && !options.sourceNotes?.trim();
@@ -355,6 +361,19 @@ export default function Home() {
       setHumanizeReport({ finalScore: data.finalScore, passes: data.passes, targetScore: data.targetScore });
     } catch (err) { setHumanized(`Error: ${err}`); }
     finally { setHumanizing(false); }
+  }
+
+  async function handleDetect() {
+    const text = activeArticleView === 'humanized' && humanized ? humanized : articleRef.current;
+    if (!text?.trim() || detecting) return;
+    setDetecting(true);
+    setGptzero(null);
+    try {
+      const res = await fetch('/api/detect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+      const data = await res.json();
+      setGptzero(data);
+    } catch (_) { setGptzero(null); }
+    finally { setDetecting(false); }
   }
 
   async function handleSuggest() {
@@ -671,6 +690,10 @@ export default function Home() {
                           className="text-xs px-3 py-1.5 bg-purple-900/30 border border-purple-500/30 rounded text-purple-400 hover:bg-purple-900/50 disabled:opacity-40 transition-colors font-medium">
                           {humanizing ? 'Humanizing…' : 'Humanize ✦'}
                         </button>
+                        <button onClick={handleDetect} disabled={detecting}
+                          className="text-xs px-3 py-1.5 bg-[#5b8fb9]/15 border border-[#5b8fb9]/40 rounded text-[#5b8fb9] hover:bg-[#5b8fb9]/25 disabled:opacity-40 transition-colors font-medium">
+                          {detecting ? 'Checking…' : 'Check AI Score ⌕'}
+                        </button>
                         <button onClick={() => { const text = activeArticleView === 'humanized' && humanized ? humanized : article; navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
                           className="text-xs px-3 py-1.5 border border-[#222] rounded text-[#555] hover:text-white hover:border-[#333] transition-colors">
                           {copied ? 'Copied!' : 'Copy'}
@@ -700,6 +723,46 @@ export default function Home() {
                           {v === 'humanized' ? 'Humanized ✦' : 'Original'}
                         </button>
                       ))}
+                    </div>
+                  )}
+
+                  {/* GPTZero real-detector result */}
+                  {gptzero && (
+                    <div className="mt-4 p-4 bg-[#0a0a0a] border border-[#5b8fb9]/25 rounded-lg">
+                      {gptzero.configured === false ? (
+                        <p className="text-xs text-[#888]">
+                          <span className="text-[#5b8fb9] font-medium">GPTZero not configured.</span> Add <span className="font-mono text-[#aaa]">GPTZERO_API_KEY</span> to enable live AI-detection scoring.
+                        </p>
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between mb-3">
+                            <p className="text-[10px] uppercase tracking-widest text-[#666]">
+                              GPTZero · {activeArticleView === 'humanized' && humanized ? 'Humanized' : 'Original'} text
+                            </p>
+                            <span className={`text-xs uppercase tracking-widest font-bold ${
+                              gptzero.predictedClass === 'human' ? 'text-green-400' :
+                              gptzero.predictedClass === 'mixed' ? 'text-yellow-400' : 'text-red-400'
+                            }`}>{gptzero.predictedClass}</span>
+                          </div>
+                          <div className="flex gap-2">
+                            {([
+                              ['Human', gptzero.humanPct, 'text-green-400', 'bg-green-400'],
+                              ['Mixed', gptzero.mixedPct, 'text-yellow-400', 'bg-yellow-400'],
+                              ['AI', gptzero.aiPct, 'text-red-400', 'bg-red-400'],
+                            ] as const).map(([label, pct, tc, bc]) => (
+                              <div key={label} className="flex-1">
+                                <div className="flex items-baseline justify-between mb-1">
+                                  <span className="text-[10px] uppercase tracking-wider text-[#666]">{label}</span>
+                                  <span className={`text-sm font-bold ${tc}`}>{pct}%</span>
+                                </div>
+                                <div className="h-1.5 bg-[#1a1a1a] rounded-full overflow-hidden">
+                                  <div className={`h-full ${bc} rounded-full transition-all`} style={{ width: `${pct}%` }} />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
 

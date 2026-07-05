@@ -148,11 +148,14 @@ const GROUPS = [
     { t: "Humanizer comparison slide (Phrasly recommended)", done: true },
     { t: "Colin feedback loop + training dashboard", done: true },
     { t: "CNN Travel persona + separate humanize pipeline", done: true },
+    { t: "Tavily source-notes auto-research (CNN personas)", done: true, note: "Real names/stats injected before generate so factual articles stop fabricating." },
+    { t: "In-app GPTZero AI-score check (button + human/ai/mixed badge)", done: true, note: "Kills the manual copy-paste-into-detector loop. Gated on GPTZERO_API_KEY." },
   ]},
   { id: "bypass", title: "Phase 1 · Bypass Core", meta: "highest value", items: [
     { t: "Wire Phrasly API as terminal humanize pass", note: "Slide proved Phrasly wins. One toggle: generate → Phrasly → return.", tags: [["hi","Top pick"],["key","Phrasly key"]] },
-    { t: "In-app GPTZero score badge on each generation", note: "Kills the manual copy-paste-into-detector loop.", tags: [["key","GPTZero key"]] },
-    { t: "Tavily source-notes auto-research before generate", note: "Real names/stats so factual articles stop reading 100% AI.", tags: [["hi","Top pick"]] },
+    { t: "Add GPTZERO_API_KEY on Vercel (activates the score check)", note: "Code shipped; skips gracefully until the key is set.", tags: [["key","GPTZero key"]] },
+    { t: "Verify Tavily bypass on the 100%-AI cases", note: "Heat-wave explainer + JR Central: prove auto-research drops AI%.", tags: [["hi","Test"]] },
+    { t: "Optional: extend auto-research toggle to Colin", note: "Currently CNN-only; Colin stays manual by design." },
   ]},
   { id: "research", title: "Phase 2 · Research Agent Finish", meta: "unlock full coverage", items: [
     { t: "Reddit OAuth (create script app + add creds)", note: "Unlocks strongest source. Adapter already supports it.", tags: [["key","Reddit creds"]] },
