@@ -449,6 +449,9 @@ export default function Home() {
             <a href="/research" className="text-xs px-3 py-1.5 border border-[#d4af37]/30 rounded text-[#d4af37] hover:bg-[#d4af37]/10 hover:border-[#d4af37]/60 transition-colors">
               Research
             </a>
+            <a href="/roadmap.html" className="text-xs px-3 py-1.5 border border-[#d4af37]/30 rounded text-[#d4af37] hover:bg-[#d4af37]/10 hover:border-[#d4af37]/60 transition-colors">
+              Roadmap
+            </a>
             {activePersonaId === 'colin' && (
               <a href="/training" className="text-xs px-3 py-1.5 border border-[#d4af37]/30 rounded text-[#d4af37] hover:bg-[#d4af37]/10 hover:border-[#d4af37]/60 transition-colors">
                 Training Dashboard

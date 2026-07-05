@@ -114,6 +114,7 @@
   <div class="prog-wrap">
     <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
     <span class="prog-label" id="progLabel">0 / 0</span>
+    <span class="st plan" id="syncBadge" title="Where your ticks are saved">Local only</span>
     <button class="reset" onclick="resetAll()">Reset</button>
   </div>
   <div id="checklist"></div>
@@ -186,6 +187,14 @@ const GROUPS = [
 const KEY = "top30-roadmap-checks-v1";
 let state = {};
 try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+let synced = false;  // true once Supabase-backed sync confirmed
+
+function setSyncBadge() {
+  const b = document.getElementById("syncBadge");
+  if (!b) return;
+  if (synced) { b.textContent = "Synced"; b.className = "st live"; b.title = "Shared across devices via Supabase"; }
+  else { b.textContent = "Local only"; b.className = "st plan"; b.title = "Saved in this browser. Run the roadmap_checks migration to share."; }
+}
 
 // build agents
 document.getElementById("agents").innerHTML = AGENTS.map(a => `
@@ -242,11 +251,34 @@ function toggle(id, el) {
   state[id] = el.checked;
   localStorage.setItem(KEY, JSON.stringify(state));
   render();
+  // Push to shared store (optimistic — UI already updated). Silent on failure.
+  fetch("/api/roadmap", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ taskId: id, checked: el.checked }),
+  }).then(r => r.json()).then(d => { if (d && d.ok) { synced = true; setSyncBadge(); } }).catch(() => {});
 }
 function resetAll() {
+  const ids = Object.keys(state);
   state = {}; localStorage.removeItem(KEY); render();
+  if (synced) ids.forEach(id => fetch("/api/roadmap", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ taskId: id, checked: false }),
+  }).catch(() => {}));
 }
+
+// Initial render from localStorage, then hydrate from the shared store.
 render();
+setSyncBadge();
+fetch("/api/roadmap").then(r => r.json()).then(d => {
+  if (d && d.synced) {
+    synced = true;
+    // Server is the source of truth for shared state; merge its checked ids.
+    state = { ...state, ...d.checks };
+    localStorage.setItem(KEY, JSON.stringify(state));
+    render();
+    setSyncBadge();
+  }
+}).catch(() => {});
 </script>
 </body>
 </html>
