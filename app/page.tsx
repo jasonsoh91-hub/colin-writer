@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { PERSONAS, DEFAULT_PERSONA_ID, getPersona } from '@/lib/personas';
+import PlatformNav from '@/components/PlatformNav';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -397,6 +398,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#0d0d0d] text-white font-sans">
 
+      <PlatformNav current="story-studio" />
+
       {/* ── Header ── */}
       <header className="border-b border-[#1a1a1a] bg-[#0d0d0d] sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -490,7 +493,7 @@ export default function Home() {
                 onClick={() => setActivePersonaId('colin')}
                 className="text-xs px-4 py-2 border border-[#222] rounded text-[#888] hover:text-white hover:border-[#444] transition-colors"
               >
-                ← Switch to Colin Writer
+                ← Switch to Palate
               </button>
             </div>
           </div>

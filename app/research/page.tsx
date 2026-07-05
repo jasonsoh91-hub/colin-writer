@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { INDUSTRIES, DEFAULT_INDUSTRY_ID } from '@/lib/industries';
 import { PERSONAS } from '@/lib/personas';
+import PlatformNav from '@/components/PlatformNav';
 
 // Mirror of the server-side TrendingResult shape (lib/trending.ts).
 type SourceName = 'reddit' | 'web' | 'hn' | 'trends' | 'x' | 'tiktok' | 'instagram';
@@ -65,6 +66,7 @@ export default function ResearchPage() {
 
   return (
     <div className="min-h-screen bg-[#0d0d0d] text-white font-sans">
+      <PlatformNav current="radar" />
       {/* ── Header ── */}
       <header className="border-b border-[#1a1a1a] bg-[#0d0d0d] sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">

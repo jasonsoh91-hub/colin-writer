@@ -18,3 +18,7 @@ body {
   font-family: var(--font-kanit), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-weight: 300;
 }
+
+/* Hide scrollbar on the horizontal module rail while keeping scroll. */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
