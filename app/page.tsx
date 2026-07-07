@@ -5,6 +5,15 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { PERSONAS, DEFAULT_PERSONA_ID, getPersona } from '@/lib/personas';
 import PlatformNav from '@/components/PlatformNav';
 
+// Split article into paragraphs. Prefer blank-line separation; fall back to
+// single newlines when the text isn't double-spaced. Mirrors server logic in
+// /api/refine so hook/body/ending boundaries line up.
+function splitParas(text: string): string[] {
+  let paras = text.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+  if (paras.length < 3) paras = text.split(/\n/).map(s => s.trim()).filter(Boolean);
+  return paras;
+}
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface HistoryItem { topic: string; article: string; timestamp: number; options: GenerateOptions }
@@ -224,6 +233,11 @@ export default function Home() {
   const [savingStory, setSavingStory] = useState(false);
   const [storyStatus, setStoryStatus] = useState('');
 
+  // Section refine: pick hook / body / ending, fetch 3 in-voice alternatives, apply one.
+  const [refineSection, setRefineSection] = useState<null | 'hook' | 'body' | 'ending'>(null);
+  const [refineOptions, setRefineOptions] = useState<string[]>([]);
+  const [refining, setRefining] = useState(false);
+
   const articleRef = useRef<string>('');
 
   useEffect(() => {
@@ -415,6 +429,51 @@ export default function Home() {
       if (data.suggestions) setSuggestions(data.suggestions);
     } catch (_) { /* silent */ }
     finally { setLoadingSuggestions(false); }
+  }
+
+  async function handleRefine(section: 'hook' | 'body' | 'ending') {
+    if (!articleRef.current || refining) return;
+    // Toggle off if the same section's panel is already open.
+    if (refineSection === section && refineOptions.length) {
+      setRefineSection(null); setRefineOptions([]); return;
+    }
+    setRefining(true); setRefineSection(section); setRefineOptions([]);
+    try {
+      const res = await fetch('/api/refine', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ article: articleRef.current, section, personaId: activePersonaId, topic }),
+      });
+      const data = await res.json();
+      if (data.options?.length) setRefineOptions(data.options);
+      else setRefineOptions([]);
+    } catch { setRefineOptions([]); }
+    finally { setRefining(false); }
+  }
+
+  function applyRefine(choice: string) {
+    if (!refineSection) return;
+    const paras = splitParas(articleRef.current);
+    if (paras.length === 0) return;
+    if (refineSection === 'hook') {
+      paras[0] = choice;
+    } else if (refineSection === 'ending') {
+      paras[paras.length - 1] = choice;
+    } else {
+      const head = paras[0];
+      const tail = paras.length > 1 ? paras[paras.length - 1] : '';
+      const newBody = splitParas(choice);
+      paras.length = 0;
+      paras.push(head, ...newBody);
+      if (tail) paras.push(tail);
+    }
+    const next = paras.join('\n\n');
+    articleRef.current = next;
+    setArticle(next);
+    setActiveArticleView('original');
+    // Prior humanize/score/metrics are stale after an edit.
+    setHumanized(''); setHumanizeReport(null); setGptzero(null);
+    if (activePersonaId === 'colin') fetchMetrics(next);
+    setRefineSection(null); setRefineOptions([]);
   }
 
   function setOpt<K extends keyof GenerateOptions>(key: K, val: string) {
@@ -741,6 +800,18 @@ export default function Home() {
                         {storyStatus === 'error' && (
                           <span className="text-xs px-2 py-1.5 text-red-400 self-center">save failed</span>
                         )}
+                        <span className="w-px self-stretch bg-[#1e1e1e] mx-0.5" />
+                        {([['hook', 'Improve Hook'], ['body', 'Improve Body'], ['ending', 'Improve Ending']] as const).map(([sec, label]) => (
+                          <button key={sec} onClick={() => handleRefine(sec)} disabled={refining}
+                            className={`text-xs px-3 py-1.5 rounded border transition-colors font-medium disabled:opacity-40 ${
+                              refineSection === sec
+                                ? 'bg-[#e07b53]/20 border-[#e07b53]/50 text-[#e07b53]'
+                                : 'bg-[#e07b53]/8 border-[#e07b53]/25 text-[#e07b53]/90 hover:bg-[#e07b53]/15'
+                            }`}>
+                            {refining && refineSection === sec ? 'Thinking…' : label}
+                          </button>
+                        ))}
+                        <span className="w-px self-stretch bg-[#1e1e1e] mx-0.5" />
                         <button onClick={() => { const text = activeArticleView === 'humanized' && humanized ? humanized : article; navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
                           className="text-xs px-3 py-1.5 border border-[#222] rounded text-[#555] hover:text-white hover:border-[#333] transition-colors">
                           {copied ? 'Copied!' : 'Copy'}
@@ -760,6 +831,38 @@ export default function Home() {
                     )}
                   </div>
                   <GoldDivider />
+
+                  {/* Section refine — pick one of 3 in-voice alternatives */}
+                  {refineSection && (refining || refineOptions.length > 0) && (
+                    <div className="mt-4 p-4 bg-[#0a0a0a] border border-[#e07b53]/25 rounded-lg">
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-[10px] uppercase tracking-widest text-[#e07b53]">
+                          {refineSection === 'hook' ? 'Improve Hook' : refineSection === 'body' ? 'Improve Body' : 'Improve Ending'} · pick one to apply
+                        </p>
+                        <button onClick={() => { setRefineSection(null); setRefineOptions([]); }}
+                          className="text-xs text-[#555] hover:text-white transition-colors">✕ close</button>
+                      </div>
+                      {refining ? (
+                        <div className="flex items-center gap-2 text-xs text-[#888] py-4">
+                          <span className="inline-block w-0.5 h-3 bg-[#e07b53] animate-pulse" />
+                          Drafting 3 alternatives…
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {refineOptions.map((opt, i) => (
+                            <button key={i} onClick={() => applyRefine(opt)}
+                              className="w-full text-left p-3 rounded-lg border border-[#222] bg-[#0d0d0d] hover:border-[#e07b53]/50 hover:bg-[#e07b53]/5 transition-colors group">
+                              <div className="flex items-start gap-2">
+                                <span className="text-[10px] font-mono text-[#e07b53] mt-0.5 shrink-0">{i + 1}</span>
+                                <p className="text-[13px] text-[#bbb] leading-relaxed whitespace-pre-line group-hover:text-white">{opt}</p>
+                              </div>
+                              <span className="block mt-1.5 text-[10px] uppercase tracking-widest text-[#444] group-hover:text-[#e07b53]">Apply this →</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Article view toggle */}
                   {humanized && (
